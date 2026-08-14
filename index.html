@@ -13,261 +13,356 @@
                 extend: {
                     colors: {
                         brand: {
-                            50: '#f0f7ff',
-                            100: '#e0effe',
-                            500: '#0284c7',
-                            600: '#0284c7',
-                            700: '#0369a1',
-                            ugg: '#805130',
-                            oakley: '#a3e635',
-                            rayban: '#dc2626',
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            accent: '#06b6d4',
+                            ugg: '#b45309',
+                            arena: '#0284c7',
                             tumi: '#d97706',
-                            arena: '#0284c7'
+                            rayban: '#dc2626',
+                            oakley: '#84cc16'
                         }
                     },
                     fontFamily: {
-                        sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+                        sans: ['"Plus Jakarta Sans"', 'Inter', '"Noto Sans SC"', 'sans-serif'],
                     }
                 }
             }
         }
     </script>
+    <!-- GSAP & ScrollTrigger CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
     <style>
-        .glass-card {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
+        ::selection {
+            background-color: #06b6d4;
+            color: #ffffff;
         }
-        .dark .glass-card {
-            background: rgba(30, 41, 59, 0.7);
-            backdrop-filter: blur(12px);
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .dark .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
-        .glow-effect {
-            box-shadow: 0 0 25px -5px rgba(14, 165, 233, 0.3);
+        .glow-border {
+            position: relative;
         }
-        .dark .glow-effect {
-            box-shadow: 0 0 25px -5px rgba(56, 189, 248, 0.2);
+        .glow-border::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.4), rgba(34, 197, 94, 0.2), transparent 70%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+        @media (pointer: fine) {
+            #cursor-dot {
+                pointer-events: none;
+                position: fixed;
+                width: 8px;
+                height: 8px;
+                background-color: #06b6d4;
+                border-radius: 50%;
+                z-index: 9999;
+                transform: translate(-50%, -50%);
+                transition: opacity 0.2s, transform 0.1s ease-out;
+            }
+            #cursor-follower {
+                pointer-events: none;
+                position: fixed;
+                width: 36px;
+                height: 36px;
+                border: 1.5px solid rgba(6, 182, 212, 0.5);
+                border-radius: 50%;
+                z-index: 9998;
+                transform: translate(-50%, -50%);
+                transition: width 0.3s, height 0.3s, border-color 0.3s, background-color 0.3s;
+            }
+            .cursor-hover #cursor-follower {
+                width: 56px;
+                height: 56px;
+                border-color: #22c55e;
+                background-color: rgba(34, 197, 94, 0.1);
+            }
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-300 antialiased selection:bg-sky-500 selection:text-white">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-500 antialiased overflow-x-hidden">
 
-    <!-- Header Navigation -->
-    <header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 glass-card border-b border-slate-200/50 dark:border-slate-800/50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <a href="#" class="flex items-center gap-3 group">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white font-black text-xl shadow-md shadow-sky-500/20 group-hover:scale-105 transition-transform">
+    <!-- Interactive Cursor Elements -->
+    <div id="cursor-dot" class="hidden md:block"></div>
+    <div id="cursor-follower" class="hidden md:block"></div>
+
+    <!-- Background Interactive Particle Canvas -->
+    <canvas id="bg-canvas" class="fixed inset-0 pointer-events-none z-0 opacity-60 dark:opacity-40"></canvas>
+
+    <!-- Top Sticky Floating Navbar -->
+    <header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-4 sm:px-8 py-4">
+        <div class="max-w-7xl mx-auto glass-panel rounded-2xl px-5 sm:px-7 h-16 flex items-center justify-between shadow-lg shadow-slate-900/5 dark:shadow-black/20 glow-border">
+            <a href="#" class="flex items-center gap-3.5 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-emerald-500 to-indigo-600 flex items-center justify-center text-white font-black text-lg shadow-md shadow-cyan-500/20 group-hover:scale-105 transition-transform duration-300">
                     LH
                 </div>
                 <div>
-                    <span class="text-lg font-bold tracking-tight block text-slate-900 dark:text-white leading-none">龙辉 LONG HUI</span>
-                    <span class="text-xs text-sky-600 dark:text-sky-400 font-medium">Design Supervisor & Engineer</span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-base font-extrabold tracking-tight block text-slate-900 dark:text-white leading-none">龙辉 LONG HUI</span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    </div>
+                    <span class="text-[11px] text-cyan-600 dark:text-cyan-400 font-medium tracking-wide">Design Supervisor & AI Full-Stack</span>
                 </div>
             </a>
 
             <!-- Desktop Nav -->
-            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600 dark:text-slate-300">
-                <a href="#about" class="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">关于我</a>
-                <a href="#impact" class="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">核心成果</a>
-                <a href="#projects" class="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">项目作品</a>
-                <a href="#design-system" class="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">设计系统</a>
-                <a href="#training" class="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">团队赋能</a>
-                <a href="#contact" class="hover:text-sky-600 dark:hover:text-sky-400 transition-colors">联系我</a>
+            <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600 dark:text-slate-300">
+                <a href="#about" class="hover:text-cyan-500 transition-colors">关于我</a>
+                <a href="#impact" class="hover:text-cyan-500 transition-colors">核心成果</a>
+                <a href="#projects" class="hover:text-cyan-500 transition-colors">项目作品</a>
+                <a href="#design-system" class="hover:text-cyan-500 transition-colors">工程化系统</a>
+                <a href="#training" class="hover:text-cyan-500 transition-colors">团队赋能</a>
+                <a href="#contact" class="hover:text-cyan-500 transition-colors">联系我</a>
             </nav>
 
-            <div class="flex items-center gap-4">
-                <!-- Theme Toggle Button -->
-                <button id="theme-toggle" class="w-10 h-10 rounded-xl bg-slate-200/80 dark:bg-slate-800/80 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors" aria-label="Toggle Theme">
-                    <i class="fa-solid fa-moon dark:hidden"></i>
-                    <i class="fa-solid fa-sun hidden dark:block text-amber-400"></i>
+            <div class="flex items-center gap-3.5">
+                <!-- Theme Toggle -->
+                <button id="theme-toggle" class="w-10 h-10 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon dark:hidden text-sm"></i>
+                    <i class="fa-solid fa-sun hidden dark:block text-amber-400 text-sm"></i>
                 </button>
-                <a href="#contact" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-medium text-sm transition-all shadow-md shadow-sky-600/20 hover:shadow-lg hover:shadow-sky-600/30">
-                    <i class="fa-solid fa-paper-plane text-xs"></i> 联系沟通
+                <a href="#contact" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-500 hover:to-emerald-500 text-white font-semibold text-xs tracking-wide shadow-md shadow-cyan-600/20 hover:shadow-cyan-600/30 transition-all transform hover:-translate-y-0.5">
+                    <i class="fa-solid fa-paper-plane text-[10px]"></i> 业务洽谈
                 </a>
-                <!-- Mobile Menu Button -->
-                <button id="mobile-menu-btn" class="md:hidden w-10 h-10 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200">
-                    <i class="fa-solid fa-bars"></i>
+                <button id="mobile-menu-btn" class="md:hidden w-10 h-10 rounded-xl bg-slate-200/80 dark:bg-slate-800/80 flex items-center justify-center text-slate-700 dark:text-slate-200">
+                    <i class="fa-solid fa-bars-staggered"></i>
                 </button>
             </div>
         </div>
 
-        <!-- Mobile Nav Dropdown -->
-        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg px-4 py-4 space-y-3">
-            <a href="#about" class="block py-2 text-slate-600 dark:text-slate-300 hover:text-sky-600">关于我</a>
-            <a href="#impact" class="block py-2 text-slate-600 dark:text-slate-300 hover:text-sky-600">核心成果</a>
-            <a href="#projects" class="block py-2 text-slate-600 dark:text-slate-300 hover:text-sky-600">项目作品</a>
-            <a href="#design-system" class="block py-2 text-slate-600 dark:text-slate-300 hover:text-sky-600">设计系统</a>
-            <a href="#training" class="block py-2 text-slate-600 dark:text-slate-300 hover:text-sky-600">团队赋能</a>
-            <a href="#contact" class="block py-2 text-slate-600 dark:text-slate-300 hover:text-sky-600">联系我</a>
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden mt-2 glass-panel rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+            <a href="#about" class="block py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-cyan-500">关于我</a>
+            <a href="#impact" class="block py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-cyan-500">核心成果</a>
+            <a href="#projects" class="block py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-cyan-500">项目作品</a>
+            <a href="#design-system" class="block py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-cyan-500">工程化系统</a>
+            <a href="#training" class="block py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-cyan-500">团队赋能</a>
+            <a href="#contact" class="block py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-cyan-500">联系我</a>
         </div>
     </header>
 
     <!-- Hero Section -->
-    <section class="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
-        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-sky-400/20 to-indigo-500/20 rounded-full blur-3xl -z-10 pointer-events-none"></div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid lg:grid-cols-12 gap-12 items-center">
+    <section class="relative min-h-[90vh] flex items-center pt-28 pb-20 overflow-hidden z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                
+                <!-- Left Text / Manifesto -->
                 <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-700 dark:text-sky-300 text-xs font-semibold tracking-wide">
-                        <span class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
-                        9年资深电商视觉经验 | Design Engineer 思维
+                    <div class="hero-fade inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 text-xs font-bold tracking-wider uppercase">
+                        <span class="w-2 h-2 rounded-full bg-cyan-500 animate-ping"></span>
+                        9 Years E-Commerce Visuals · Design Engineer
                     </div>
-                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.15]">
-                        以<span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-indigo-600">工程化思维</span><br>
-                        解构视觉生产力
+                    
+                    <h1 class="hero-fade text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.1]">
+                        以<span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 via-emerald-400 to-indigo-500">工程化思维</span><br>
+                        重塑视觉生产力
                     </h1>
-                    <p class="text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-                        主设 & AI全栈开发。深耕运动与奢品类目，擅长通过科学的设计系统、Figma / AIGC 自动化协作流与高光影渲染能力，产出具高商业价值与极佳转化率的顶级电商视觉方案。
+                    
+                    <p class="hero-fade text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
+                        深耕运动与奢品类目。擅长通过科学的原子设计系统、Figma 自动化协作流与 AIGC 生产管线，打破传统电商设计效率瓶颈，交付具备高商业价值与转化率的全案视觉方案。
                     </p>
 
-                    <div class="flex flex-wrap gap-2 justify-center lg:justify-start pt-2">
-                        <span class="px-3 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium">#运动户外</span>
-                        <span class="px-3 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium">#奢品鞋包</span>
-                        <span class="px-3 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium">#软件开发</span>
-                        <span class="px-3 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium">#视觉设计系统</span>
-                        <span class="px-3 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium">#高效执行力</span>
+                    <!-- Tags -->
+                    <div class="hero-fade flex flex-wrap gap-2 justify-center lg:justify-start pt-2">
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-xs font-semibold">#运动户外</span>
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-xs font-semibold">#奢品鞋包</span>
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-xs font-semibold">#Figma组件自动化</span>
+                        <span class="px-3 py-1.5 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-xs font-semibold">#AIGC设计流</span>
                     </div>
 
-                    <div class="flex flex-wrap gap-4 justify-center lg:justify-start pt-4">
-                        <a href="#projects" class="px-6 py-3.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm shadow-xl hover:bg-slate-800 dark:hover:bg-slate-100 transition-all transform hover:-translate-y-0.5">
-                            <i class="fa-solid fa-layer-group mr-2"></i> 浏览作品集图片案例
+                    <!-- Action Buttons -->
+                    <div class="hero-fade flex flex-wrap gap-4 justify-center lg:justify-start pt-4">
+                        <a href="#projects" class="px-7 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-sm shadow-xl shadow-slate-900/10 dark:shadow-white/5 transition-all transform hover:-translate-y-0.5">
+                            <i class="fa-solid fa-layer-group mr-2 text-cyan-500"></i> 浏览精选品牌案例
                         </a>
-                        <a href="#design-system" class="px-6 py-3.5 rounded-xl bg-slate-200/80 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 font-bold text-sm hover:bg-slate-300 dark:hover:bg-slate-700 transition-all border border-slate-300/50 dark:border-slate-700/50">
-                            <i class="fa-solid fa-code mr-2"></i> 设计工程自动化
+                        <a href="#design-system" class="px-7 py-3.5 rounded-xl glass-panel text-slate-800 dark:text-slate-200 font-bold text-sm hover:bg-slate-200/80 dark:hover:bg-slate-800/80 transition-all border border-slate-300/50 dark:border-slate-700/50">
+                            <i class="fa-solid fa-code mr-2 text-emerald-500"></i> 了解设计系统
                         </a>
                     </div>
                 </div>
 
-                <div class="lg:col-span-5 relative">
-                    <div class="glass-card rounded-2xl p-6 sm:p-8 shadow-2xl glow-effect relative space-y-6">
+                <!-- Right Visual Floating Showcase -->
+                <div class="lg:col-span-5 relative hero-fade">
+                    <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl glow-border relative space-y-6">
+                        <!-- Top Brand Profile Header -->
                         <div class="flex items-center gap-4 pb-4 border-b border-slate-200/60 dark:border-slate-800">
-                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-700 flex items-center justify-center text-white text-2xl shadow-lg">
-                                <i class="fa-solid fa-crown"></i>
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-cyan-500 to-emerald-600 flex items-center justify-center text-white text-2xl shadow-lg shadow-cyan-500/20">
+                                <i class="fa-solid fa-shapes"></i>
                             </div>
                             <div>
-                                <h3 class="font-bold text-lg text-slate-900 dark:text-white">龙辉 LONG HUI</h3>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">设计主管 / 资深设计 / AI全栈</p>
-                                <div class="mt-1 text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> 在职寻找机会
+                                <h3 class="font-extrabold text-xl text-slate-900 dark:text-white">龙辉 LONG HUI</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">主设 / 视觉主管 / AI全栈开发</p>
+                                <div class="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> 9年资深 · 商业设计与工程提效
                                 </div>
                             </div>
                         </div>
 
+                        <!-- Brand Logotypes Grid -->
                         <div>
-                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">服务国际顶尖品牌作品集</p>
-                            <div class="grid grid-cols-3 gap-2 text-center font-black text-sm tracking-wider">
-                                <div class="p-2.5 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">UGG</div>
-                                <div class="p-2.5 rounded-xl bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20">Arena</div>
-                                <div class="p-2.5 rounded-xl bg-amber-600/10 text-amber-800 dark:text-amber-200 border border-amber-600/20">TUMI</div>
-                                <div class="p-2.5 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">Ray-Ban</div>
-                                <div class="p-2.5 rounded-xl bg-lime-500/10 text-lime-700 dark:text-lime-300 border border-lime-500/20">Oakley</div>
-                                <div class="p-2.5 rounded-xl bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20">TITUS</div>
+                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-3">服务国际一线品牌全案</span>
+                            <div class="grid grid-cols-3 gap-2.5 text-center font-black text-xs tracking-wider">
+                                <div class="p-3 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 hover:scale-105 transition-transform">UGG</div>
+                                <div class="p-3 rounded-xl bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20 hover:scale-105 transition-transform">Arena</div>
+                                <div class="p-3 rounded-xl bg-amber-600/10 text-amber-800 dark:text-amber-200 border border-amber-600/20 hover:scale-105 transition-transform">TUMI</div>
+                                <div class="p-3 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 hover:scale-105 transition-transform">Ray-Ban</div>
+                                <div class="p-3 rounded-xl bg-lime-500/10 text-lime-700 dark:text-lime-300 border border-lime-500/20 hover:scale-105 transition-transform">Oakley</div>
+                                <div class="p-3 rounded-xl bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20 hover:scale-105 transition-transform">TITUS</div>
                             </div>
                         </div>
 
-                        <div class="p-4 rounded-xl bg-gradient-to-r from-sky-500/10 to-indigo-500/10 border border-sky-500/20 text-xs space-y-2">
-                            <div class="flex items-center justify-between font-bold text-slate-800 dark:text-slate-200">
+                        <!-- Highlights Banner -->
+                        <div class="p-4 rounded-2xl bg-gradient-to-r from-cyan-500/10 via-emerald-500/10 to-transparent border border-cyan-500/20 text-xs space-y-1.5">
+                            <div class="flex items-center justify-between font-bold text-slate-900 dark:text-slate-100">
                                 <span><i class="fa-solid fa-trophy text-amber-500 mr-1.5"></i> 宝尊 AI 创新应用大赛</span>
-                                <span class="text-sky-600 dark:text-sky-400">晋级决赛</span>
+                                <span class="px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-[10px]">晋级决赛</span>
                             </div>
-                            <p class="text-slate-600 dark:text-slate-300">
-                                自研 AI 设计工具箱，定义 "Design Engineer" 新一代电商生产力。
+                            <p class="text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed">
+                                自研 AI 工具箱赋能设计工作流，被团队评定为具备“跨设计与开发工程化思维”的高效能主设。
                             </p>
                         </div>
                     </div>
                 </div>
+
             </div>
         </div>
     </section>
 
     <!-- Core Impact -->
-    <section id="impact" class="py-16 bg-white dark:bg-slate-900 border-y border-slate-200/80 dark:border-slate-800/80">
+    <section id="impact" class="py-20 bg-slate-100/60 dark:bg-slate-900/60 border-y border-slate-200/80 dark:border-slate-800/80 relative z-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto mb-12">
-                <h2 class="text-xs font-bold uppercase tracking-widest text-sky-600 dark:text-sky-400 mb-2">Core Impact</h2>
-                <p class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">数据赋能 · 商业与效能双重跃升</p>
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-xs font-extrabold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">Core Impact</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mt-1">数据赋能 · 商业与效能双重跃升</h2>
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-                <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50 hover:scale-105 transition-transform duration-300">
-                    <div class="text-3xl sm:text-4xl font-black text-amber-600 dark:text-amber-400 mb-1">5亿+</div>
-                    <div class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">UGG 全年 GMV</div>
-                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">天猫/京东全渠道大促主导</div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Stat 1 -->
+                <div class="stat-card glass-panel rounded-2xl p-6 sm:p-8 text-center hover:scale-105 transition-all duration-300 glow-border">
+                    <div class="text-3xl sm:text-5xl font-black text-amber-600 dark:text-amber-400 tracking-tight mb-2 flex items-center justify-center">
+                        <span class="counter" data-target="5">0</span><span>亿+</span>
+                    </div>
+                    <div class="text-sm font-bold text-slate-900 dark:text-white">UGG 全年总 GMV</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">天猫 / 京东全渠道大促主导</div>
                 </div>
-                <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50 hover:scale-105 transition-transform duration-300">
-                    <div class="text-3xl sm:text-4xl font-black text-sky-600 dark:text-sky-400 mb-1">150%+</div>
-                    <div class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">工作效率提升</div>
-                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">组件库与自动化表单替换</div>
+
+                <!-- Stat 2 -->
+                <div class="stat-card glass-panel rounded-2xl p-6 sm:p-8 text-center hover:scale-105 transition-all duration-300 glow-border">
+                    <div class="text-3xl sm:text-5xl font-black text-cyan-600 dark:text-cyan-400 tracking-tight mb-2 flex items-center justify-center">
+                        <span class="counter" data-target="150">0</span><span>%+</span>
+                    </div>
+                    <div class="text-sm font-bold text-slate-900 dark:text-white">个人综合效率跃升</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">组件自动化与表单自动替换</div>
                 </div>
-                <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50 hover:scale-105 transition-transform duration-300">
-                    <div class="text-3xl sm:text-4xl font-black text-indigo-600 dark:text-indigo-400 mb-1">200%</div>
-                    <div class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">团队集群交付力</div>
-                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">主导 PS 迁移 Figma 全员培训</div>
+
+                <!-- Stat 3 -->
+                <div class="stat-card glass-panel rounded-2xl p-6 sm:p-8 text-center hover:scale-105 transition-all duration-300 glow-border">
+                    <div class="text-3xl sm:text-5xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight mb-2 flex items-center justify-center">
+                        <span class="counter" data-target="200">0</span><span>%</span>
+                    </div>
+                    <div class="text-sm font-bold text-slate-900 dark:text-white">团队集群交付力增长</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">主导 Figma 规范全员培训</div>
                 </div>
-                <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/50 hover:scale-105 transition-transform duration-300">
-                    <div class="text-3xl sm:text-4xl font-black text-emerald-600 dark:text-emerald-400 mb-1">100%</div>
-                    <div class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200">大促价格准确率</div>
-                    <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">3小时调图压缩至5分钟</div>
+
+                <!-- Stat 4 -->
+                <div class="stat-card glass-panel rounded-2xl p-6 sm:p-8 text-center hover:scale-105 transition-all duration-300 glow-border">
+                    <div class="text-3xl sm:text-5xl font-black text-indigo-600 dark:text-indigo-400 tracking-tight mb-2 flex items-center justify-center">
+                        <span class="counter" data-target="100">0</span><span>%</span>
+                    </div>
+                    <div class="text-sm font-bold text-slate-900 dark:text-white">大促价格无错化准确率</div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">3小时重复改图压缩至5分钟</div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- About & Experience -->
-    <section id="about" class="py-20 relative">
+    <!-- About & Experience Timeline Section -->
+    <section id="about" class="py-24 relative z-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid lg:grid-cols-12 gap-12">
+            <div class="grid lg:grid-cols-12 gap-12 items-start">
+                
+                <!-- Left Bio -->
                 <div class="lg:col-span-5 space-y-6">
                     <div>
-                        <h2 class="text-xs font-bold uppercase tracking-widest text-sky-600 dark:text-sky-400 mb-2">Personal Advantage</h2>
-                        <h3 class="text-3xl font-black text-slate-900 dark:text-white">个人优势与专业背景</h3>
+                        <span class="text-xs font-extrabold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">About Me</span>
+                        <h2 class="text-3xl font-black text-slate-900 dark:text-white mt-1">个人优势与专业背景</h2>
                     </div>
-                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-sm">
+                    <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                         拥有 <strong class="text-slate-900 dark:text-white">9年资深电商视觉经验</strong>，深耕运动与奢品类目。精通 <strong class="text-slate-900 dark:text-white">Figma / AIGC 协作流</strong>，曾主导团队完成从 PS 到 Figma 的转型，极大提升团队工作效率。擅长通过科学的设计系统与光影渲染能力，产出高商业价值的视觉方案。
                     </p>
 
-                    <div class="p-5 rounded-2xl bg-slate-100 dark:bg-slate-800/70 space-y-3 text-xs">
+                    <!-- Contact Details Badge Card -->
+                    <div class="p-5 rounded-2xl glass-panel space-y-3.5 text-xs glow-border">
                         <div class="flex items-center gap-3 text-slate-700 dark:text-slate-200 font-medium">
-                            <i class="fa-solid fa-phone text-sky-500 w-5"></i>
+                            <div class="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-500 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-phone"></i>
+                            </div>
                             <span>电话: 176 7385 9827</span>
                         </div>
                         <div class="flex items-center gap-3 text-slate-700 dark:text-slate-200 font-medium">
-                            <i class="fa-solid fa-envelope text-sky-500 w-5"></i>
+                            <div class="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-500 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-envelope"></i>
+                            </div>
                             <span>邮箱: 805559297@qq.com</span>
                         </div>
                         <div class="flex items-center gap-3 text-slate-700 dark:text-slate-200 font-medium">
-                            <i class="fa-brands fa-weixin text-emerald-500 w-5"></i>
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+                                <i class="fa-brands fa-weixin"></i>
+                            </div>
                             <span>微信: longhui9827</span>
                         </div>
                     </div>
                 </div>
 
+                <!-- Right Timeline -->
                 <div class="lg:col-span-7 space-y-6">
-                    <h3 class="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-                        <i class="fa-solid fa-briefcase text-sky-500"></i> 工作履历 Timeline
+                    <h3 class="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2.5">
+                        <i class="fa-solid fa-timeline text-cyan-500"></i> 工作履历 Timeline
                     </h3>
 
                     <div class="relative border-l-2 border-slate-200 dark:border-slate-800 pl-6 space-y-8 ml-2">
-                        <div class="relative group">
-                            <div class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-sky-500 border-4 border-slate-50 dark:border-slate-950 group-hover:scale-125 transition-transform"></div>
+                        <!-- Timeline 1 -->
+                        <div class="timeline-item relative group">
+                            <div class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-cyan-500 border-4 border-slate-50 dark:border-slate-950 group-hover:scale-125 transition-transform"></div>
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <h4 class="font-bold text-base text-slate-900 dark:text-white">宝尊电商 (Baozun)</h4>
-                                <span class="px-2.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300 text-xs font-semibold">2024.07 - 至今</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 text-xs font-semibold">2024.07 - 至今</span>
                             </div>
                             <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">主设 / AI全栈开发</p>
                             <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                                负责 UGG/Arena 品牌的平台用户体验。作为团队技术核心，搭建 Figma 协作规范，并担任内部讲师开展全员培训，帮助 UGG 项目组平滑迁移设计工具。
+                                负责 UGG/Arena 品牌的平台用户体验；作为团队技术核心，搭建 Figma 协作规范，并担任内部讲师开展全员培训，帮助 UGG 项目组平滑迁移设计工具。
                             </p>
                         </div>
 
-                        <div class="relative group">
+                        <!-- Timeline 2 -->
+                        <div class="timeline-item relative group">
                             <div class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-slate-400 dark:bg-slate-600 border-4 border-slate-50 dark:border-slate-950 group-hover:scale-125 transition-transform"></div>
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <h4 class="font-bold text-base text-slate-900 dark:text-white">百秋电商 (BuyQuick)</h4>
@@ -279,7 +374,8 @@
                             </p>
                         </div>
 
-                        <div class="relative group">
+                        <!-- Timeline 3 -->
+                        <div class="timeline-item relative group">
                             <div class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-slate-300 dark:bg-slate-700 border-4 border-slate-50 dark:border-slate-950"></div>
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <h4 class="font-bold text-base text-slate-900 dark:text-white">腾安达科技</h4>
@@ -291,7 +387,8 @@
                             </p>
                         </div>
 
-                        <div class="relative group">
+                        <!-- Timeline 4 -->
+                        <div class="timeline-item relative group">
                             <div class="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-slate-300 dark:bg-slate-700 border-4 border-slate-50 dark:border-slate-950"></div>
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <h4 class="font-bold text-base text-slate-900 dark:text-white">若羽臣电商</h4>
@@ -304,38 +401,41 @@
                         </div>
                     </div>
                 </div>
+
             </div>
         </div>
     </section>
 
-    <!-- Portfolio Projects Section -->
-    <section id="projects" class="py-20 bg-slate-100/70 dark:bg-slate-900/50">
+    <!-- Portfolio Projects Section with Filter & Image Cards -->
+    <section id="projects" class="py-24 bg-slate-100/60 dark:bg-slate-900/60 border-t border-slate-200/80 dark:border-slate-800/80 relative z-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
                 <div>
-                    <h2 class="text-xs font-bold uppercase tracking-widest text-sky-600 dark:text-sky-400 mb-2">Catalogue & Visual Showcase</h2>
-                    <h3 class="text-3xl font-black text-slate-900 dark:text-white">PDF 案例图片作品全案整合</h3>
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">Selected Projects</span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mt-1">品牌全案作品与视觉图片画廊</h2>
                 </div>
 
+                <!-- Animated Filter Tabs -->
                 <div class="flex flex-wrap gap-2" id="filter-tabs">
-                    <button data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white shadow-md transition-all">全部 All</button>
-                    <button data-filter="ugg" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 transition-all">01 轻奢鞋履 (UGG)</button>
-                    <button data-filter="arena" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 transition-all">02 专业运动 (Arena)</button>
-                    <button data-filter="tumi" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 transition-all">03 奢品箱包 (TUMI)</button>
-                    <button data-filter="eyewear" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 transition-all">04 高端眼镜 (Ray-Ban & Oakley)</button>
+                    <button data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-xs font-bold bg-cyan-600 text-white shadow-md shadow-cyan-600/20 transition-all">全部 All</button>
+                    <button data-filter="ugg" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold glass-panel text-slate-700 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-800/80 transition-all">01 轻奢鞋履 (UGG)</button>
+                    <button data-filter="arena" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold glass-panel text-slate-700 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-800/80 transition-all">02 专业运动 (Arena)</button>
+                    <button data-filter="tumi" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold glass-panel text-slate-700 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-800/80 transition-all">03 奢品箱包 (TUMI)</button>
+                    <button data-filter="eyewear" class="filter-btn px-4 py-2 rounded-xl text-xs font-bold glass-panel text-slate-700 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-800/80 transition-all">04 高端眼镜 (Ray-Ban & Oakley)</button>
                 </div>
             </div>
 
+            <!-- Projects Grid -->
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="projects-grid">
                 
                 <!-- Project Card 1: UGG -->
-                <div class="project-card ugg group glass-card rounded-2xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 flex flex-col justify-between border-t-4 border-amber-500">
+                <div class="project-card ugg group glass-panel rounded-3xl overflow-hidden hover:shadow-2xl hover:shadow-amber-500/10 transition-all duration-500 transform hover:-translate-y-1.5 flex flex-col justify-between glow-border border-t-4 border-amber-500">
                     <div>
-                        <div class="relative h-56 overflow-hidden bg-slate-900">
-                            <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=800&q=80" alt="UGG Showcase" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90">
+                        <div class="relative h-60 overflow-hidden bg-slate-900">
+                            <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=800&q=80" alt="UGG Showcase" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90">
                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
                             <div class="absolute top-4 left-4 right-4 flex justify-between items-start z-10">
-                                <span class="px-3 py-1 rounded-full bg-amber-500 text-slate-950 font-black text-xs shadow">01 轻奢鞋履</span>
+                                <span class="px-3 py-1 rounded-full bg-amber-500 text-slate-950 font-extrabold text-xs shadow">01 轻奢鞋履</span>
                                 <span class="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-amber-200 text-[11px] font-semibold">包含 4 组案例画廊</span>
                             </div>
                             <div class="absolute bottom-4 left-4 right-4 z-10">
@@ -343,49 +443,52 @@
                                 <p class="text-amber-200/90 text-xs mt-0.5">彩壳雪地靴都市机能风 & 品牌视觉升级</p>
                             </div>
                         </div>
+
                         <div class="p-6 space-y-4">
+                            <!-- Thumbnails Preview -->
                             <div class="space-y-1.5">
                                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">PDF 图片作品一览:</span>
                                 <div class="grid grid-cols-3 gap-1.5">
-                                    <div class="h-14 rounded-lg bg-amber-950/40 border border-amber-500/20 p-1 flex flex-col justify-end text-[10px] font-bold text-amber-300 overflow-hidden">
+                                    <div class="h-14 rounded-xl bg-amber-950/40 border border-amber-500/20 p-1.5 flex flex-col justify-end text-[10px] font-bold text-amber-300 overflow-hidden">
                                         <span>王一博机能风</span>
                                     </div>
-                                    <div class="h-14 rounded-lg bg-amber-950/40 border border-amber-500/20 p-1 flex flex-col justify-end text-[10px] font-bold text-amber-300 overflow-hidden">
+                                    <div class="h-14 rounded-xl bg-amber-950/40 border border-amber-500/20 p-1.5 flex flex-col justify-end text-[10px] font-bold text-amber-300 overflow-hidden">
                                         <span>IP 跨界海报</span>
                                     </div>
-                                    <div class="h-14 rounded-lg bg-amber-950/40 border border-amber-500/20 p-1 flex flex-col justify-end text-[10px] font-bold text-amber-300 overflow-hidden">
+                                    <div class="h-14 rounded-xl bg-amber-950/40 border border-amber-500/20 p-1.5 flex flex-col justify-end text-[10px] font-bold text-amber-300 overflow-hidden">
                                         <span>京东新品首页</span>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-2 gap-2 text-center py-2 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
+                            <div class="grid grid-cols-2 gap-2 text-center py-2 bg-slate-100 dark:bg-slate-800/60 rounded-xl">
                                 <div>
                                     <span class="block text-xs text-slate-400">全年 GMV</span>
-                                    <span class="font-bold text-sm text-slate-800 dark:text-white">5亿+</span>
+                                    <span class="font-bold text-sm text-slate-900 dark:text-white">5亿+</span>
                                 </div>
                                 <div>
                                     <span class="block text-xs text-slate-400">全网粉丝</span>
-                                    <span class="font-bold text-sm text-slate-800 dark:text-white">742W+</span>
+                                    <span class="font-bold text-sm text-slate-900 dark:text-white">742W+</span>
                                 </div>
                             </div>
                         </div>
                     </div>
+
                     <div class="p-6 pt-0">
-                        <button onclick="openModal('modal-ugg')" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-lg shadow-amber-600/20">
-                            <i class="fa-solid fa-expand"></i> 点击打开放大查看图片作品 (4组)
+                        <button onclick="openModal('modal-ugg')" class="w-full py-3.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-lg shadow-amber-600/20">
+                            <i class="fa-solid fa-expand"></i> 放大查看图片作品 (4组)
                         </button>
                     </div>
                 </div>
 
                 <!-- Project Card 2: Arena -->
-                <div class="project-card arena group glass-card rounded-2xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 flex flex-col justify-between border-t-4 border-sky-500">
+                <div class="project-card arena group glass-panel rounded-3xl overflow-hidden hover:shadow-2xl hover:shadow-sky-500/10 transition-all duration-500 transform hover:-translate-y-1.5 flex flex-col justify-between glow-border border-t-4 border-sky-500">
                     <div>
-                        <div class="relative h-56 overflow-hidden bg-slate-900">
-                            <img src="https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=800&q=80" alt="Arena Showcase" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90">
+                        <div class="relative h-60 overflow-hidden bg-slate-900">
+                            <img src="https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=800&q=80" alt="Arena Showcase" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90">
                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
                             <div class="absolute top-4 left-4 right-4 flex justify-between items-start z-10">
-                                <span class="px-3 py-1 rounded-full bg-sky-500 text-slate-950 font-black text-xs shadow">02 专业运动</span>
+                                <span class="px-3 py-1 rounded-full bg-sky-500 text-slate-950 font-extrabold text-xs shadow">02 专业运动</span>
                                 <span class="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-sky-200 text-[11px] font-semibold">包含 4 组案例画廊</span>
                             </div>
                             <div class="absolute bottom-4 left-4 right-4 z-10">
@@ -393,23 +496,25 @@
                                 <p class="text-sky-200/90 text-xs mt-0.5">全水域场景沉浸 & CRM 会员升级</p>
                             </div>
                         </div>
+
                         <div class="p-6 space-y-4">
+                            <!-- Thumbnails Preview -->
                             <div class="space-y-1.5">
                                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">PDF 图片作品一览:</span>
                                 <div class="grid grid-cols-3 gap-1.5">
-                                    <div class="h-14 rounded-lg bg-sky-950/40 border border-sky-500/20 p-1 flex flex-col justify-end text-[10px] font-bold text-sky-300 overflow-hidden">
+                                    <div class="h-14 rounded-xl bg-sky-950/40 border border-sky-500/20 p-1.5 flex flex-col justify-end text-[10px] font-bold text-sky-300 overflow-hidden">
                                         <span>徐嘉余水浪KV</span>
                                     </div>
-                                    <div class="h-14 rounded-lg bg-sky-950/40 border border-sky-500/20 p-1 flex flex-col justify-end text-[10px] font-bold text-sky-300 overflow-hidden">
+                                    <div class="h-14 rounded-xl bg-sky-950/40 border border-sky-500/20 p-1.5 flex flex-col justify-end text-[10px] font-bold text-sky-300 overflow-hidden">
                                         <span>CRM黑金卡页</span>
                                     </div>
-                                    <div class="h-14 rounded-lg bg-sky-950/40 border border-sky-500/20 p-1 flex flex-col justify-end text-[10px] font-bold text-sky-300 overflow-hidden">
+                                    <div class="h-14 rounded-xl bg-sky-950/40 border border-sky-500/20 p-1.5 flex flex-col justify-end text-[10px] font-bold text-sky-300 overflow-hidden">
                                         <span>小海豚勋章</span>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-2 gap-2 text-center py-2 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
+                            <div class="grid grid-cols-2 gap-2 text-center py-2 bg-slate-100 dark:bg-slate-800/60 rounded-xl">
                                 <div>
                                     <span class="block text-xs text-slate-400">会员中心日活</span>
                                     <span class="font-bold text-sm text-emerald-600 dark:text-emerald-400">+42%</span>
@@ -421,21 +526,22 @@
                             </div>
                         </div>
                     </div>
+
                     <div class="p-6 pt-0">
-                        <button onclick="openModal('modal-arena')" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-lg shadow-sky-600/20">
-                            <i class="fa-solid fa-expand"></i> 点击打开放大查看图片作品 (4组)
+                        <button onclick="openModal('modal-arena')" class="w-full py-3.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-lg shadow-sky-600/20">
+                            <i class="fa-solid fa-expand"></i> 放大查看图片作品 (4组)
                         </button>
                     </div>
                 </div>
 
                 <!-- Project Card 3: TUMI -->
-                <div class="project-card tumi group glass-card rounded-2xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 flex flex-col justify-between border-t-4 border-amber-600">
+                <div class="project-card tumi group glass-panel rounded-3xl overflow-hidden hover:shadow-2xl hover:shadow-amber-600/10 transition-all duration-500 transform hover:-translate-y-1.5 flex flex-col justify-between glow-border border-t-4 border-amber-600">
                     <div>
-                        <div class="relative h-56 overflow-hidden bg-slate-900">
-                            <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80" alt="TUMI Showcase" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90">
+                        <div class="relative h-60 overflow-hidden bg-slate-900">
+                            <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80" alt="TUMI Showcase" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90">
                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
                             <div class="absolute top-4 left-4 right-4 flex justify-between items-start z-10">
-                                <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-black text-xs shadow">03 奢品箱包</span>
+                                <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-extrabold text-xs shadow">03 奢品箱包</span>
                                 <span class="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-amber-200 text-[11px] font-semibold">包含 3 组案例画廊</span>
                             </div>
                             <div class="absolute bottom-4 left-4 right-4 z-10">
@@ -443,49 +549,52 @@
                                 <p class="text-amber-200/90 text-xs mt-0.5">静奢质感导购 & F1赛车级科技美学</p>
                             </div>
                         </div>
+
                         <div class="p-6 space-y-4">
+                            <!-- Thumbnails Preview -->
                             <div class="space-y-1.5">
                                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">PDF 图片作品一览:</span>
                                 <div class="grid grid-cols-3 gap-1.5">
-                                    <div class="h-14 rounded-lg bg-amber-950/40 border border-amber-500/20 p-1 flex flex-col justify-end text-[10px] font-bold text-amber-300 overflow-hidden">
+                                    <div class="h-14 rounded-xl bg-amber-950/40 border border-amber-500/20 p-1.5 flex flex-col justify-end text-[10px] font-bold text-amber-300 overflow-hidden">
                                         <span>McLaren 联名</span>
                                     </div>
-                                    <div class="h-14 rounded-lg bg-amber-950/40 border border-amber-500/20 p-1 flex flex-col justify-end text-[10px] font-bold text-amber-300 overflow-hidden">
+                                    <div class="h-14 rounded-xl bg-amber-950/40 border border-amber-500/20 p-1.5 flex flex-col justify-end text-[10px] font-bold text-amber-300 overflow-hidden">
                                         <span>618静奢导购</span>
                                     </div>
-                                    <div class="h-14 rounded-lg bg-amber-950/40 border border-amber-500/20 p-1 flex flex-col justify-end text-[10px] font-bold text-amber-300 overflow-hidden">
+                                    <div class="h-14 rounded-xl bg-amber-950/40 border border-amber-500/20 p-1.5 flex flex-col justify-end text-[10px] font-bold text-amber-300 overflow-hidden">
                                         <span>明日程专区</span>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-2 gap-2 text-center py-2 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
+                            <div class="grid grid-cols-2 gap-2 text-center py-2 bg-slate-100 dark:bg-slate-800/60 rounded-xl">
                                 <div>
                                     <span class="block text-xs text-slate-400">大促平均点击率</span>
-                                    <span class="font-bold text-sm text-slate-800 dark:text-white">37%</span>
+                                    <span class="font-bold text-sm text-slate-900 dark:text-white">37%</span>
                                 </div>
                                 <div>
                                     <span class="block text-xs text-slate-400">全年 GMV</span>
-                                    <span class="font-bold text-sm text-slate-800 dark:text-white">2亿+</span>
+                                    <span class="font-bold text-sm text-slate-900 dark:text-white">2亿+</span>
                                 </div>
                             </div>
                         </div>
                     </div>
+
                     <div class="p-6 pt-0">
-                        <button onclick="openModal('modal-tumi')" class="w-full py-3 rounded-xl bg-amber-700 hover:bg-amber-600 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-lg shadow-amber-700/20">
-                            <i class="fa-solid fa-expand"></i> 点击打开放大查看图片作品 (3组)
+                        <button onclick="openModal('modal-tumi')" class="w-full py-3.5 rounded-xl bg-amber-700 hover:bg-amber-600 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-lg shadow-amber-700/20">
+                            <i class="fa-solid fa-expand"></i> 放大查看图片作品 (3组)
                         </button>
                     </div>
                 </div>
 
                 <!-- Project Card 4: Ray-Ban -->
-                <div class="project-card eyewear group glass-card rounded-2xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 flex flex-col justify-between border-t-4 border-red-600">
+                <div class="project-card eyewear group glass-panel rounded-3xl overflow-hidden hover:shadow-2xl hover:shadow-red-500/10 transition-all duration-500 transform hover:-translate-y-1.5 flex flex-col justify-between glow-border border-t-4 border-red-600">
                     <div>
-                        <div class="relative h-56 overflow-hidden bg-slate-900">
-                            <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80" alt="Ray-Ban Showcase" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90">
+                        <div class="relative h-60 overflow-hidden bg-slate-900">
+                            <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80" alt="Ray-Ban Showcase" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90">
                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
                             <div class="absolute top-4 left-4 right-4 flex justify-between items-start z-10">
-                                <span class="px-3 py-1 rounded-full bg-red-600 text-white font-black text-xs shadow">04 高端眼镜</span>
+                                <span class="px-3 py-1 rounded-full bg-red-600 text-white font-extrabold text-xs shadow">04 高端眼镜</span>
                                 <span class="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-red-200 text-[11px] font-semibold">包含 3 组案例画廊</span>
                             </div>
                             <div class="absolute bottom-4 left-4 right-4 z-10">
@@ -493,49 +602,52 @@
                                 <p class="text-red-200/90 text-xs mt-0.5">高对比红黑撞色 & 摇滚暗黑颠覆叙事</p>
                             </div>
                         </div>
+
                         <div class="p-6 space-y-4">
+                            <!-- Thumbnails Preview -->
                             <div class="space-y-1.5">
                                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">PDF 图片作品一览:</span>
                                 <div class="grid grid-cols-3 gap-1.5">
-                                    <div class="h-14 rounded-lg bg-red-950/40 border border-red-500/20 p-1 flex flex-col justify-end text-[10px] font-bold text-red-300 overflow-hidden">
+                                    <div class="h-14 rounded-xl bg-red-950/40 border border-red-500/20 p-1.5 flex flex-col justify-end text-[10px] font-bold text-red-300 overflow-hidden">
                                         <span>成毅代言KV</span>
                                     </div>
-                                    <div class="h-14 rounded-lg bg-red-950/40 border border-red-500/20 p-1 flex flex-col justify-end text-[10px] font-bold text-red-300 overflow-hidden">
+                                    <div class="h-14 rounded-xl bg-red-950/40 border border-red-500/20 p-1.5 flex flex-col justify-end text-[10px] font-bold text-red-300 overflow-hidden">
                                         <span>Reverse 凹面</span>
                                     </div>
-                                    <div class="h-14 rounded-lg bg-red-950/40 border border-red-500/20 p-1 flex flex-col justify-end text-[10px] font-bold text-red-300 overflow-hidden">
+                                    <div class="h-14 rounded-xl bg-red-950/40 border border-red-500/20 p-1.5 flex flex-col justify-end text-[10px] font-bold text-red-300 overflow-hidden">
                                         <span>法拉利联名</span>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-2 gap-2 text-center py-2 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
+                            <div class="grid grid-cols-2 gap-2 text-center py-2 bg-slate-100 dark:bg-slate-800/60 rounded-xl">
                                 <div>
                                     <span class="block text-xs text-slate-400">全年 GMV</span>
-                                    <span class="font-bold text-sm text-slate-800 dark:text-white">1.25亿+</span>
+                                    <span class="font-bold text-sm text-slate-900 dark:text-white">1.25亿+</span>
                                 </div>
                                 <div>
                                     <span class="block text-xs text-slate-400">专题页点击率</span>
-                                    <span class="font-bold text-sm text-slate-800 dark:text-white">33%</span>
+                                    <span class="font-bold text-sm text-slate-900 dark:text-white">33%</span>
                                 </div>
                             </div>
                         </div>
                     </div>
+
                     <div class="p-6 pt-0">
-                        <button onclick="openModal('modal-rayban')" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-lg shadow-red-600/20">
-                            <i class="fa-solid fa-expand"></i> 点击打开放大查看图片作品 (3组)
+                        <button onclick="openModal('modal-rayban')" class="w-full py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-lg shadow-red-600/20">
+                            <i class="fa-solid fa-expand"></i> 放大查看图片作品 (3组)
                         </button>
                     </div>
                 </div>
 
                 <!-- Project Card 5: Oakley -->
-                <div class="project-card eyewear group glass-card rounded-2xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 flex flex-col justify-between border-t-4 border-lime-500">
+                <div class="project-card eyewear group glass-panel rounded-3xl overflow-hidden hover:shadow-2xl hover:shadow-lime-500/10 transition-all duration-500 transform hover:-translate-y-1.5 flex flex-col justify-between glow-border border-t-4 border-lime-500">
                     <div>
-                        <div class="relative h-56 overflow-hidden bg-slate-900">
-                            <img src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80" alt="Oakley Showcase" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90">
+                        <div class="relative h-60 overflow-hidden bg-slate-900">
+                            <img src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80" alt="Oakley Showcase" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90">
                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
                             <div class="absolute top-4 left-4 right-4 flex justify-between items-start z-10">
-                                <span class="px-3 py-1 rounded-full bg-lime-400 text-slate-950 font-black text-xs shadow">05 运动机能</span>
+                                <span class="px-3 py-1 rounded-full bg-lime-400 text-slate-950 font-extrabold text-xs shadow">05 运动机能</span>
                                 <span class="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-lime-200 text-[11px] font-semibold">包含 3 组案例画廊</span>
                             </div>
                             <div class="absolute bottom-4 left-4 right-4 z-10">
@@ -543,37 +655,40 @@
                                 <p class="text-lime-200/90 text-xs mt-0.5">电光绿荧光对比 & "炸天镜" Tech-Edu</p>
                             </div>
                         </div>
+
                         <div class="p-6 space-y-4">
+                            <!-- Thumbnails Preview -->
                             <div class="space-y-1.5">
                                 <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">PDF 图片作品一览:</span>
                                 <div class="grid grid-cols-3 gap-1.5">
-                                    <div class="h-14 rounded-lg bg-lime-950/40 border border-lime-500/20 p-1 flex flex-col justify-end text-[10px] font-bold text-lime-300 overflow-hidden">
+                                    <div class="h-14 rounded-xl bg-lime-950/40 border border-lime-500/20 p-1.5 flex flex-col justify-end text-[10px] font-bold text-lime-300 overflow-hidden">
                                         <span>电光绿出游季</span>
                                     </div>
-                                    <div class="h-14 rounded-lg bg-lime-950/40 border border-lime-500/20 p-1 flex flex-col justify-end text-[10px] font-bold text-lime-300 overflow-hidden">
+                                    <div class="h-14 rounded-xl bg-lime-950/40 border border-lime-500/20 p-1.5 flex flex-col justify-end text-[10px] font-bold text-lime-300 overflow-hidden">
                                         <span>炸天镜骑行</span>
                                     </div>
-                                    <div class="h-14 rounded-lg bg-lime-950/40 border border-lime-500/20 p-1 flex flex-col justify-end text-[10px] font-bold text-lime-300 overflow-hidden">
+                                    <div class="h-14 rounded-xl bg-lime-950/40 border border-lime-500/20 p-1.5 flex flex-col justify-end text-[10px] font-bold text-lime-300 overflow-hidden">
                                         <span>滑雪与潮搭</span>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-2 gap-2 text-center py-2 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
+                            <div class="grid grid-cols-2 gap-2 text-center py-2 bg-slate-100 dark:bg-slate-800/60 rounded-xl">
                                 <div>
                                     <span class="block text-xs text-slate-400">全年 GMV</span>
-                                    <span class="font-bold text-sm text-slate-800 dark:text-white">1.2亿+</span>
+                                    <span class="font-bold text-sm text-slate-900 dark:text-white">1.2亿+</span>
                                 </div>
                                 <div>
                                     <span class="block text-xs text-slate-400">出游季点击率</span>
-                                    <span class="font-bold text-sm text-slate-800 dark:text-white">35%</span>
+                                    <span class="font-bold text-sm text-slate-900 dark:text-white">35%</span>
                                 </div>
                             </div>
                         </div>
                     </div>
+
                     <div class="p-6 pt-0">
-                        <button onclick="openModal('modal-oakley')" class="w-full py-3 rounded-xl bg-lime-600 hover:bg-lime-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-lg shadow-lime-600/20">
-                            <i class="fa-solid fa-expand"></i> 点击打开放大查看图片作品 (3组)
+                        <button onclick="openModal('modal-oakley')" class="w-full py-3.5 rounded-xl bg-lime-600 hover:bg-lime-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-lg shadow-lime-600/20">
+                            <i class="fa-solid fa-expand"></i> 放大查看图片作品 (3组)
                         </button>
                     </div>
                 </div>
@@ -583,45 +698,47 @@
     </section>
 
     <!-- Design System Section -->
-    <section id="design-system" class="py-20">
+    <section id="design-system" class="py-24 relative z-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-16">
-                <span class="px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-bold uppercase tracking-widest">Engineering Mindset</span>
-                <h2 class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mt-3">原子设计系统与自动化效能革新</h2>
+                <span class="text-xs font-extrabold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">Engineering Mindset</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mt-2">原子设计系统与自动化效能革新</h2>
                 <p class="text-slate-600 dark:text-slate-300 text-sm mt-3 leading-relaxed">
                     在 AI 时代，最好的设计工具，就是设计师亲手为团队构建的生产流水线。以 Python 代码与组件化思维解构视觉生产力。
                 </p>
             </div>
 
+            <!-- 5 Steps Atomic Breakdown -->
             <div class="grid md:grid-cols-5 gap-4 mb-12 text-center">
-                <div class="p-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm">
-                    <div class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-600 mx-auto flex items-center justify-center font-bold text-xs mb-2">01</div>
+                <div class="p-5 rounded-2xl glass-panel glow-border hover:scale-105 transition-transform">
+                    <div class="w-9 h-9 rounded-xl bg-cyan-500/10 text-cyan-500 mx-auto flex items-center justify-center font-bold text-sm mb-2.5">01</div>
                     <div class="font-bold text-sm text-slate-900 dark:text-white">原子 (Atoms)</div>
                     <div class="text-[11px] text-slate-500 mt-1">造型、颜色、文字、空间</div>
                 </div>
-                <div class="p-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm">
-                    <div class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-600 mx-auto flex items-center justify-center font-bold text-xs mb-2">02</div>
+                <div class="p-5 rounded-2xl glass-panel glow-border hover:scale-105 transition-transform">
+                    <div class="w-9 h-9 rounded-xl bg-cyan-500/10 text-cyan-500 mx-auto flex items-center justify-center font-bold text-sm mb-2.5">02</div>
                     <div class="font-bold text-sm text-slate-900 dark:text-white">分子 (Molecules)</div>
                     <div class="text-[11px] text-slate-500 mt-1">图标、标签、按钮、权益</div>
                 </div>
-                <div class="p-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm">
-                    <div class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-600 mx-auto flex items-center justify-center font-bold text-xs mb-2">03</div>
+                <div class="p-5 rounded-2xl glass-panel glow-border hover:scale-105 transition-transform">
+                    <div class="w-9 h-9 rounded-xl bg-cyan-500/10 text-cyan-500 mx-auto flex items-center justify-center font-bold text-sm mb-2.5">03</div>
                     <div class="font-bold text-sm text-slate-900 dark:text-white">组织 (Organisms)</div>
                     <div class="text-[11px] text-slate-500 mt-1">商品卡、分段控件</div>
                 </div>
-                <div class="p-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm">
-                    <div class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-600 mx-auto flex items-center justify-center font-bold text-xs mb-2">04</div>
+                <div class="p-5 rounded-2xl glass-panel glow-border hover:scale-105 transition-transform">
+                    <div class="w-9 h-9 rounded-xl bg-cyan-500/10 text-cyan-500 mx-auto flex items-center justify-center font-bold text-sm mb-2.5">04</div>
                     <div class="font-bold text-sm text-slate-900 dark:text-white">模块 (Templates)</div>
                     <div class="text-[11px] text-slate-500 mt-1">促销模块、主 KV</div>
                 </div>
-                <div class="p-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm">
-                    <div class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-600 mx-auto flex items-center justify-center font-bold text-xs mb-2">05</div>
+                <div class="p-5 rounded-2xl glass-panel glow-border hover:scale-105 transition-transform">
+                    <div class="w-9 h-9 rounded-xl bg-cyan-500/10 text-cyan-500 mx-auto flex items-center justify-center font-bold text-sm mb-2.5">05</div>
                     <div class="font-bold text-sm text-slate-900 dark:text-white">页面 (Pages)</div>
                     <div class="text-[11px] text-slate-500 mt-1">首页、分类页、大促页</div>
                 </div>
             </div>
 
-            <div class="glass-card rounded-2xl p-8 border border-slate-200 dark:border-slate-800">
+            <!-- Automation Workflow Showcase -->
+            <div class="glass-panel rounded-3xl p-8 sm:p-10 glow-border">
                 <div class="grid md:grid-cols-12 gap-8 items-center">
                     <div class="md:col-span-7 space-y-4">
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-xs">
@@ -632,37 +749,38 @@
                             大促筹备期，运营侧商品利益点与价格频繁变动。传统人工复制黏贴需数小时且易疲劳致错。通过构建自动化 Python & Figma 接口脚本：
                         </p>
                         <div class="grid grid-cols-2 gap-4 pt-2">
-                            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
-                                <span class="text-slate-400 block">耗时压缩</span>
-                                <span class="font-bold text-slate-800 dark:text-white text-sm">3小时 → 5分钟</span>
+                            <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-xs">
+                                <span class="text-slate-400 block mb-1">耗时压缩</span>
+                                <span class="font-extrabold text-slate-900 dark:text-white text-base">3小时 → 5分钟</span>
                             </div>
-                            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
-                                <span class="text-slate-400 block">价格正确率</span>
-                                <span class="font-bold text-emerald-600 dark:text-emerald-400 text-sm">100% 杜绝失误</span>
+                            <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-xs">
+                                <span class="text-slate-400 block mb-1">价格正确率</span>
+                                <span class="font-extrabold text-emerald-600 dark:text-emerald-400 text-base">100% 杜绝失误</span>
                             </div>
                         </div>
                     </div>
-                    <div class="md:col-span-5 bg-slate-900 text-slate-200 p-5 rounded-2xl font-mono text-xs space-y-2 overflow-x-auto shadow-inner">
-                        <div class="text-slate-500">// Figma Data-Sync Automation</div>
-                        <div><span class="text-purple-400">const</span> components = <span class="text-sky-300">loadUGGLibrary</span>();</div>
-                        <div><span class="text-purple-400">const</span> excelData = <span class="text-sky-300">parseExcel</span>(<span class="text-emerald-300">'double11_prices.xlsx'</span>);</div>
+
+                    <div class="md:col-span-5 bg-slate-950 text-slate-200 p-6 rounded-2xl font-mono text-xs space-y-2.5 overflow-x-auto shadow-2xl border border-slate-800">
+                        <div class="text-slate-500">// Figma Data-Sync Automation Pipeline</div>
+                        <div><span class="text-cyan-400">const</span> components = <span class="text-emerald-300">loadUGGLibrary</span>();</div>
+                        <div><span class="text-cyan-400">const</span> excelData = <span class="text-emerald-300">parseExcel</span>(<span class="text-amber-300">'double11_prices.xlsx'</span>);</div>
                         <div class="text-slate-400">excelData.forEach(item => {</div>
-                        <div class="pl-4">components.<span class="text-amber-300">updateText</span>(item.id, item.price);</div>
-                        <div class="pl-4">components.<span class="text-amber-300">renderVariant</span>(item.theme);</div>
+                        <div class="pl-4">components.<span class="text-purple-300">updateText</span>(item.id, item.price);</div>
+                        <div class="pl-4">components.<span class="text-purple-300">renderVariant</span>(item.theme);</div>
                         <div class="text-slate-400">});</div>
-                        <div class="text-emerald-400">// Status: 300+ banners updated in 4.2s</div>
+                        <div class="text-emerald-400">// Status: 300+ banners rendered in 4.2s (Zero error)</div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Team Enablement -->
-    <section id="training" class="py-20 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800">
+    <!-- Team Enablement / Internal Training Section -->
+    <section id="training" class="py-24 bg-slate-100/60 dark:bg-slate-900/60 border-t border-slate-200/80 dark:border-slate-800/80 relative z-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid lg:grid-cols-12 gap-12 items-center">
                 <div class="lg:col-span-6 space-y-6">
-                    <span class="px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 text-xs font-bold uppercase tracking-widest">Internal Instructor</span>
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">Internal Instructor</span>
                     <h2 class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white">团队赋能 · 单兵图层向集群战斗力升级</h2>
                     <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                         在团队中担任内部培训讲师，负责给团队成员进行定期培训授课，专业度得到领导层高度认可。面对海量延伸需求与频繁运营文案变更，主动发起并主导《Figma高效能实战》内部培训：
@@ -670,21 +788,21 @@
 
                     <div class="space-y-4">
                         <div class="flex items-start gap-4">
-                            <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-600 flex items-center justify-center font-bold text-sm shrink-0">1</div>
+                            <div class="w-8 h-8 rounded-xl bg-cyan-500/10 text-cyan-500 flex items-center justify-center font-bold text-sm shrink-0">1</div>
                             <div>
                                 <h4 class="font-bold text-sm text-slate-900 dark:text-white">构建 UGG 原子组件库</h4>
                                 <p class="text-xs text-slate-500 dark:text-slate-400">提前搭建完整组件规范，降低团队学习与上手门槛。</p>
                             </div>
                         </div>
                         <div class="flex items-start gap-4">
-                            <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-600 flex items-center justify-center font-bold text-sm shrink-0">2</div>
+                            <div class="w-8 h-8 rounded-xl bg-cyan-500/10 text-cyan-500 flex items-center justify-center font-bold text-sm shrink-0">2</div>
                             <div>
                                 <h4 class="font-bold text-sm text-slate-900 dark:text-white">拆解三大核心模块</h4>
                                 <p class="text-xs text-slate-500 dark:text-slate-400">深入精讲“自动布局”、“组件变体”、“插件应用”三大模块。</p>
                             </div>
                         </div>
                         <div class="flex items-start gap-4">
-                            <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-600 flex items-center justify-center font-bold text-sm shrink-0">3</div>
+                            <div class="w-8 h-8 rounded-xl bg-cyan-500/10 text-cyan-500 flex items-center justify-center font-bold text-sm shrink-0">3</div>
                             <div>
                                 <h4 class="font-bold text-sm text-slate-900 dark:text-white">输出 SOP 规范与文档</h4>
                                 <p class="text-xs text-slate-500 dark:text-slate-400">标准化流程确保新人1天迅速上手，团队整体交付效率提升 200%。</p>
@@ -694,24 +812,24 @@
                 </div>
 
                 <div class="lg:col-span-6">
-                    <div class="glass-card rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+                    <div class="glass-panel rounded-3xl p-6 sm:p-8 glow-border space-y-4">
                         <h4 class="font-bold text-base text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-3">《Figma 高效能实战》课程体系</h4>
-                        <div class="grid grid-cols-2 gap-3 text-xs">
-                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">
-                                <span class="font-bold text-slate-800 dark:text-slate-200 block">基础与进阶教学</span>
-                                <span class="text-slate-400 text-[11px]">组件系统搭建指南 (45-60min)</span>
+                        <div class="grid grid-cols-2 gap-3.5 text-xs">
+                            <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80">
+                                <span class="font-bold text-slate-900 dark:text-white block">基础与进阶教学</span>
+                                <span class="text-slate-500 text-[11px]">组件系统搭建指南 (45-60min)</span>
                             </div>
-                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">
-                                <span class="font-bold text-slate-800 dark:text-slate-200 block">本地变量精讲</span>
-                                <span class="text-slate-400 text-[11px]">跨设计模式与主题色切换</span>
+                            <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80">
+                                <span class="font-bold text-slate-900 dark:text-white block">本地变量精讲</span>
+                                <span class="text-slate-500 text-[11px]">跨设计模式与主题色切换</span>
                             </div>
-                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">
-                                <span class="font-bold text-slate-800 dark:text-slate-200 block">原型交互深挖</span>
-                                <span class="text-slate-400 text-[11px]">高保真组件高频交互</span>
+                            <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80">
+                                <span class="font-bold text-slate-900 dark:text-white block">原型交互深挖</span>
+                                <span class="text-slate-500 text-[11px]">高保真组件高频交互</span>
                             </div>
-                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">
-                                <span class="font-bold text-slate-800 dark:text-slate-200 block">实际操作演示</span>
-                                <span class="text-slate-400 text-[11px]">现场答疑与实战 SOP 输出</span>
+                            <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80">
+                                <span class="font-bold text-slate-900 dark:text-white block">实际操作演示</span>
+                                <span class="text-slate-500 text-[11px]">现场答疑与实战 SOP 输出</span>
                             </div>
                         </div>
                     </div>
@@ -720,31 +838,32 @@
         </div>
     </section>
 
-    <!-- Contact & Footer -->
-    <section id="contact" class="py-20 bg-slate-900 text-white relative overflow-hidden">
+    <!-- Contact & Footer Section -->
+    <section id="contact" class="py-24 bg-slate-950 text-white relative overflow-hidden z-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div class="max-w-3xl mx-auto text-center space-y-8">
-                <h2 class="text-3xl sm:text-4xl font-black">期待与您交流合作</h2>
-                <p class="text-slate-400 text-sm">
-                    无论是全案电商视觉设计、组件系统搭建，还是 AI / 自动化设计工作流探讨，欢迎随时联系我。
+                <span class="text-xs font-extrabold uppercase tracking-widest text-cyan-400">Get In Touch</span>
+                <h2 class="text-4xl sm:text-5xl font-black">期待与您交流合作</h2>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    无论是全案电商视觉设计、原子组件系统搭建，还是 AI / 自动化设计工作流探讨，欢迎随时联系我。
                 </p>
 
-                <div class="flex flex-wrap justify-center gap-6 pt-4 text-sm font-medium">
-                    <a href="tel:17673859827" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition-colors border border-slate-700">
-                        <i class="fa-solid fa-phone text-sky-400"></i>
+                <div class="flex flex-wrap justify-center gap-4 pt-4 text-sm font-semibold">
+                    <a href="tel:17673859827" class="flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white transition-all border border-slate-800 hover:border-cyan-500/40">
+                        <i class="fa-solid fa-phone text-cyan-400"></i>
                         <span>176 7385 9827</span>
                     </a>
-                    <a href="mailto:805559297@qq.com" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition-colors border border-slate-700">
-                        <i class="fa-solid fa-envelope text-sky-400"></i>
+                    <a href="mailto:805559297@qq.com" class="flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white transition-all border border-slate-800 hover:border-cyan-500/40">
+                        <i class="fa-solid fa-envelope text-cyan-400"></i>
                         <span>805559297@qq.com</span>
                     </a>
-                    <div class="flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-800 text-white border border-slate-700">
+                    <div class="flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-slate-900 text-white border border-slate-800">
                         <i class="fa-brands fa-weixin text-emerald-400"></i>
                         <span>微信: longhui9827</span>
                     </div>
                 </div>
 
-                <div class="pt-12 border-t border-slate-800 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="pt-16 border-t border-slate-900 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <span>© 2026 LONG HUI (龙辉) Portfolio. Design Engineer & Visual Supervisor.</span>
                     <span>Ready for GitHub Pages Deployment (index.html)</span>
                 </div>
@@ -752,16 +871,17 @@
         </div>
     </section>
 
-    <button id="back-to-top" class="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-sky-600 text-white shadow-xl flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 hover:bg-sky-500 z-40">
-        <i class="fa-solid fa-arrow-up"></i>
+    <!-- Back to Top Floating Button -->
+    <button id="back-to-top" class="fixed bottom-6 right-6 w-12 h-12 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white shadow-xl flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 z-40">
+        <i class="fa-solid fa-arrow-up text-sm"></i>
     </button>
 
-    <!-- Interactive Modals for Projects with Image Galleries -->
+    <!-- High-Fidelity Modal Gallery (Overlay) -->
     <div id="modal-backdrop" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden opacity-0 transition-opacity duration-300 flex items-center justify-center p-4">
         
         <!-- Modal UGG -->
-        <div id="modal-ugg" class="modal-content hidden max-w-4xl w-full bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl relative border border-slate-200 dark:border-slate-800 space-y-6">
-            <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center hover:text-slate-900 dark:hover:text-white z-20">
+        <div id="modal-ugg" class="modal-content hidden max-w-4xl w-full bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl relative border border-slate-200 dark:border-slate-800 space-y-6">
+            <button onclick="closeModal()" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center hover:text-slate-900 dark:hover:text-white z-20">
                 <i class="fa-solid fa-xmark"></i>
             </button>
             
@@ -777,33 +897,33 @@
                 </h4>
 
                 <div class="grid md:grid-cols-2 gap-4">
-                    <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=800&q=80" alt="UGG 机能风" class="w-full h-52 object-cover">
-                        <div class="p-3 space-y-1">
+                        <div class="p-3.5 space-y-1">
                             <span class="font-bold text-xs text-slate-900 dark:text-white block">案例 1: UGG 彩壳雪地靴都市机能风 KV</span>
                             <p class="text-[11px] text-slate-500">代言人王一博 / 水泥冷峻肌理 / UGG 黄极光高光 / 涂鸦笔触</p>
                         </div>
                     </div>
 
-                    <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src="https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=800&q=80" alt="UGG IP 联名" class="w-full h-52 object-cover">
-                        <div class="p-3 space-y-1">
+                        <div class="p-3.5 space-y-1">
                             <span class="font-bold text-xs text-slate-900 dark:text-white block">案例 2: UGG IP 跨界联名海报设计</span>
                             <p class="text-[11px] text-slate-500">Starbucks, BOSE, LEGO, VERSACE 跨界合作海报展演</p>
                         </div>
                     </div>
 
-                    <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src="https://images.unsplash.com/photo-1512374382149-233c42b6a83b?auto=format&fit=crop&w=800&q=80" alt="UGG 京东首页" class="w-full h-52 object-cover">
-                        <div class="p-3 space-y-1">
+                        <div class="p-3.5 space-y-1">
                             <span class="font-bold text-xs text-slate-900 dark:text-white block">案例 3: UGG 京东小魔方重磅新品日</span>
                             <p class="text-[11px] text-slate-500">杂志化叙事 / 平均点击率 28% / 停留时长 46s</p>
                         </div>
                     </div>
 
-                    <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src="https://images.unsplash.com/photo-1511556532299-8f662fc26c06?auto=format&fit=crop&w=800&q=80" alt="UGG 组件规范" class="w-full h-52 object-cover">
-                        <div class="p-3 space-y-1">
+                        <div class="p-3.5 space-y-1">
                             <span class="font-bold text-xs text-slate-900 dark:text-white block">案例 4: UGG 原子设计组件系统</span>
                             <p class="text-[11px] text-slate-500">50+ 图标重绘 / 自动化表单替代 / 3小时缩至 5 分钟</p>
                         </div>
@@ -817,8 +937,8 @@
         </div>
 
         <!-- Modal Arena -->
-        <div id="modal-arena" class="modal-content hidden max-w-4xl w-full bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl relative border border-slate-200 dark:border-slate-800 space-y-6">
-            <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center hover:text-slate-900 dark:hover:text-white z-20">
+        <div id="modal-arena" class="modal-content hidden max-w-4xl w-full bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl relative border border-slate-200 dark:border-slate-800 space-y-6">
+            <button onclick="closeModal()" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center hover:text-slate-900 dark:hover:text-white z-20">
                 <i class="fa-solid fa-xmark"></i>
             </button>
             
@@ -827,40 +947,39 @@
                 <h3 class="text-2xl font-black text-slate-900 dark:text-white mt-2">Arena (阿瑞娜) 视觉案例 & 图片作品合集</h3>
             </div>
 
-            <!-- Image Showcase Grid -->
             <div class="space-y-6">
                 <h4 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
                     <i class="fa-solid fa-images text-sky-500"></i> PDF 案例作品图片展示 (Visual Work Samples)
                 </h4>
 
                 <div class="grid md:grid-cols-2 gap-4">
-                    <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src="https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=800&q=80" alt="Arena 水域主 KV" class="w-full h-52 object-cover">
-                        <div class="p-3 space-y-1">
+                        <div class="p-3.5 space-y-1">
                             <span class="font-bold text-xs text-slate-900 dark:text-white block">案例 1: 全水域场景沉浸主 KV</span>
                             <p class="text-[11px] text-slate-500">代言人徐嘉余 (世界冠军) / 水特效合成 / 竞速泳池与度假场景</p>
                         </div>
                     </div>
 
-                    <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80" alt="Arena CRM 升级" class="w-full h-52 object-cover">
-                        <div class="p-3 space-y-1">
+                        <div class="p-3.5 space-y-1">
                             <span class="font-bold text-xs text-slate-900 dark:text-white block">案例 2: CRM 会员中心重构页</span>
                             <p class="text-[11px] text-slate-500">黑金尊享卡 / 门槛券高抓眼 / 权益倍率动态柱状图</p>
                         </div>
                     </div>
 
-                    <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src="https://images.unsplash.com/photo-1600965962102-9d260a71890d?auto=format&fit=crop&w=800&q=80" alt="Arena IP 勋章" class="w-full h-52 object-cover">
-                        <div class="p-3 space-y-1">
+                        <div class="p-3.5 space-y-1">
                             <span class="font-bold text-xs text-slate-900 dark:text-white block">案例 3: Arena 小海豚 IP 化勋章</span>
                             <p class="text-[11px] text-slate-500">金海豚到钻石海豚关卡趣味路径 / 消除枯燥规则</p>
                         </div>
                     </div>
 
-                    <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src="https://images.unsplash.com/photo-1519315901367-f34ff9154487?auto=format&fit=crop&w=800&q=80" alt="Arena 大促导购" class="w-full h-52 object-cover">
-                        <div class="p-3 space-y-1">
+                        <div class="p-3.5 space-y-1">
                             <span class="font-bold text-xs text-slate-900 dark:text-white block">案例 4: 超级 88 大促多屏场景导购</span>
                             <p class="text-[11px] text-slate-500">达人种草 / 镇店之宝 / 尖货榜单 TOP 模块</p>
                         </div>
@@ -874,8 +993,8 @@
         </div>
 
         <!-- Modal TUMI -->
-        <div id="modal-tumi" class="modal-content hidden max-w-4xl w-full bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl relative border border-slate-200 dark:border-slate-800 space-y-6">
-            <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center hover:text-slate-900 dark:hover:text-white z-20">
+        <div id="modal-tumi" class="modal-content hidden max-w-4xl w-full bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl relative border border-slate-200 dark:border-slate-800 space-y-6">
+            <button onclick="closeModal()" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center hover:text-slate-900 dark:hover:text-white z-20">
                 <i class="fa-solid fa-xmark"></i>
             </button>
             
@@ -884,32 +1003,31 @@
                 <h3 class="text-2xl font-black text-slate-900 dark:text-white mt-2">TUMI (途明) 视觉案例 & 图片作品合集</h3>
             </div>
 
-            <!-- Image Showcase Grid -->
             <div class="space-y-6">
                 <h4 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
                     <i class="fa-solid fa-images text-amber-500"></i> PDF 案例作品图片展示 (Visual Work Samples)
                 </h4>
 
                 <div class="grid md:grid-cols-2 gap-4">
-                    <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src="https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=800&q=80" alt="TUMI McLaren" class="w-full h-52 object-cover">
-                        <div class="p-3 space-y-1">
+                        <div class="p-3.5 space-y-1">
                             <span class="font-bold text-xs text-slate-900 dark:text-white block">案例 1: TUMI x McLaren 迈凯轮超跑联名</span>
                             <p class="text-[11px] text-slate-500">流线型金属光泽 / CX6M 碳纤维材质 / 木瓜橙色高光</p>
                         </div>
                     </div>
 
-                    <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80" alt="TUMI 静奢" class="w-full h-52 object-cover">
-                        <div class="p-3 space-y-1">
+                        <div class="p-3.5 space-y-1">
                             <span class="font-bold text-xs text-slate-900 dark:text-white block">案例 2: TUMI 618 场景化“静奢”质感</span>
                             <p class="text-[11px] text-slate-500">都市通勤与商旅出行场景 / 平均点击率 37%</p>
                         </div>
                     </div>
 
-                    <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=800&q=80" alt="TUMI 人生明日程" class="w-full h-52 object-cover">
-                        <div class="p-3 space-y-1">
+                        <div class="p-3.5 space-y-1">
                             <span class="font-bold text-xs text-slate-900 dark:text-white block">案例 3: 明星同款与“人生明日程”导购</span>
                             <p class="text-[11px] text-slate-500">高端场景搭建 / 提升停留时长至 18s</p>
                         </div>
@@ -923,8 +1041,8 @@
         </div>
 
         <!-- Modal Rayban -->
-        <div id="modal-rayban" class="modal-content hidden max-w-4xl w-full bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl relative border border-slate-200 dark:border-slate-800 space-y-6">
-            <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center hover:text-slate-900 dark:hover:text-white z-20">
+        <div id="modal-rayban" class="modal-content hidden max-w-4xl w-full bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl relative border border-slate-200 dark:border-slate-800 space-y-6">
+            <button onclick="closeModal()" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center hover:text-slate-900 dark:hover:text-white z-20">
                 <i class="fa-solid fa-xmark"></i>
             </button>
             
@@ -933,32 +1051,31 @@
                 <h3 class="text-2xl font-black text-slate-900 dark:text-white mt-2">Ray-Ban (雷朋) 视觉案例 & 图片作品合集</h3>
             </div>
 
-            <!-- Image Showcase Grid -->
             <div class="space-y-6">
                 <h4 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
                     <i class="fa-solid fa-images text-red-500"></i> PDF 案例作品图片展示 (Visual Work Samples)
                 </h4>
 
                 <div class="grid md:grid-cols-2 gap-4">
-                    <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80" alt="雷朋 成毅代言" class="w-full h-52 object-cover">
-                        <div class="p-3 space-y-1">
+                        <div class="p-3.5 space-y-1">
                             <span class="font-bold text-xs text-slate-900 dark:text-white block">案例 1: 亚太区代言人成毅代言 KV</span>
                             <p class="text-[11px] text-slate-500">高对比红黑撞色 / 杂志破格排版 / 告别传统廉价卖货感</p>
                         </div>
                     </div>
 
-                    <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80" alt="Rayban Reverse 摇滚" class="w-full h-52 object-cover">
-                        <div class="p-3 space-y-1">
+                        <div class="p-3.5 space-y-1">
                             <span class="font-bold text-xs text-slate-900 dark:text-white block">案例 2: Reverse 摇滚颠覆反转凹面专题页</span>
                             <p class="text-[11px] text-slate-500">巨星 Lenny Kravitz 联名 / 黑胶与声波元素 / 倾斜与层叠构图</p>
                         </div>
                     </div>
 
-                    <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src="https://images.unsplash.com/photo-1508296695146-257a814070b4?auto=format&fit=crop&w=800&q=80" alt="Rayban 618 狂欢" class="w-full h-52 object-cover">
-                        <div class="p-3 space-y-1">
+                        <div class="p-3.5 space-y-1">
                             <span class="font-bold text-xs text-slate-900 dark:text-white block">案例 3: 法拉利 Scuderia Ferrari 联名展区</span>
                             <p class="text-[11px] text-slate-500">手绘元素 / 强 CTA 按钮与视觉引导</p>
                         </div>
@@ -972,8 +1089,8 @@
         </div>
 
         <!-- Modal Oakley -->
-        <div id="modal-oakley" class="modal-content hidden max-w-4xl w-full bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl relative border border-slate-200 dark:border-slate-800 space-y-6">
-            <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center hover:text-slate-900 dark:hover:text-white z-20">
+        <div id="modal-oakley" class="modal-content hidden max-w-4xl w-full bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl relative border border-slate-200 dark:border-slate-800 space-y-6">
+            <button onclick="closeModal()" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center hover:text-slate-900 dark:hover:text-white z-20">
                 <i class="fa-solid fa-xmark"></i>
             </button>
             
@@ -982,32 +1099,31 @@
                 <h3 class="text-2xl font-black text-slate-900 dark:text-white mt-2">Oakley (欧克利) 视觉案例 & 图片作品合集</h3>
             </div>
 
-            <!-- Image Showcase Grid -->
             <div class="space-y-6">
                 <h4 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
                     <i class="fa-solid fa-images text-lime-500"></i> PDF 案例作品图片展示 (Visual Work Samples)
                 </h4>
 
                 <div class="grid md:grid-cols-2 gap-4">
-                    <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80" alt="Oakley 出游季" class="w-full h-52 object-cover">
-                        <div class="p-3 space-y-1">
+                        <div class="p-3.5 space-y-1">
                             <span class="font-bold text-xs text-slate-900 dark:text-white block">案例 1: Oakley 沿途风景镜享出游</span>
                             <p class="text-[11px] text-slate-500">标志性电光绿荧光视觉 / 深色竞技沉浸氛围 / TOP 榜单</p>
                         </div>
                     </div>
 
-                    <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src="https://images.unsplash.com/photo-1517649763962-0c623266010b?auto=format&fit=crop&w=800&q=80" alt="Oakley 炸天镜" class="w-full h-52 object-cover">
-                        <div class="p-3 space-y-1">
+                        <div class="p-3.5 space-y-1">
                             <span class="font-bold text-xs text-slate-900 dark:text-white block">案例 2: "炸天镜" (Encoder Strike) Prizm 骑行</span>
                             <p class="text-[11px] text-slate-500">Tech-Edu 光学镜片科技教育 / 第一视角公路与山地场景</p>
                         </div>
                     </div>
 
-                    <div class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                         <img src="https://images.unsplash.com/photo-1483721061923-e25223a4460b?auto=format&fit=crop&w=800&q=80" alt="Oakley 滑雪与潮搭" class="w-full h-52 object-cover">
-                        <div class="p-3 space-y-1">
+                        <div class="p-3.5 space-y-1">
                             <span class="font-bold text-xs text-slate-900 dark:text-white block">案例 3: 滑雪镜与多场景潮搭专区</span>
                             <p class="text-[11px] text-slate-500">极高密度卡片信息清晰梳理 / 肾上腺素飙升氛围</p>
                         </div>
@@ -1022,11 +1138,152 @@
 
     </div>
 
-    <!-- Scripts -->
+    <!-- Interactive Scripts & Canvas Particle WebGL Simulation -->
     <script>
-        // Dark Mode Logic
-        const themeToggleBtn = document.getElementById('theme-toggle');
+        // 1. GSAP Scroll & Entrance Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Hero Stagger Reveal
+            gsap.from('.hero-fade', {
+                opacity: 0,
+                y: 30,
+                duration: 1,
+                stagger: 0.15,
+                ease: 'power3.out'
+            });
+
+            // Timeline Items Reveal
+            gsap.utils.toArray('.timeline-item').forEach((item) => {
+                gsap.from(item, {
+                    scrollTrigger: {
+                        trigger: item,
+                        start: 'top 85%',
+                    },
+                    opacity: 0,
+                    x: -25,
+                    duration: 0.8,
+                    ease: 'power2.out'
+                });
+            });
+
+            // Stat Counter Count-up Animation
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                ScrollTrigger.create({
+                    trigger: counter,
+                    start: 'top 90%',
+                    once: true,
+                    onEnter: () => {
+                        let count = 0;
+                        const duration = 1500;
+                        const increment = target / (duration / 25);
+                        const updateCount = () => {
+                            count += increment;
+                            if (count < target) {
+                                counter.innerText = Math.ceil(count);
+                                setTimeout(updateCount, 25);
+                            } else {
+                                counter.innerText = target;
+                            }
+                        };
+                        updateCount();
+                    }
+                });
+            });
+        });
+
+        // 2. Custom Mouse Follower
+        const dot = document.getElementById('cursor-dot');
+        const follower = document.getElementById('cursor-follower');
         
+        if (dot && follower) {
+            let mouseX = 0, mouseY = 0;
+            let followerX = 0, followerY = 0;
+
+            window.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                dot.style.left = `${mouseX}px`;
+                dot.style.top = `${mouseY}px`;
+            });
+
+            function animateCursor() {
+                followerX += (mouseX - followerX) * 0.15;
+                followerY += (mouseY - followerY) * 0.15;
+                follower.style.left = `${followerX}px`;
+                follower.style.top = `${followerY}px`;
+                requestAnimationFrame(animateCursor);
+            }
+            animateCursor();
+
+            // Hover state expansion
+            document.querySelectorAll('a, button, .project-card').forEach(el => {
+                el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+                el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+            });
+        }
+
+        // 3. Interactive Floating Canvas Network (LeafBiotech Inspired)
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        const particles = [];
+        const particleCount = Math.min(width > 768 ? 55 : 25, 60);
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                vx: (Math.random() - 0.5) * 0.6,
+                vy: (Math.random() - 0.5) * 0.6,
+                radius: Math.random() * 2 + 1
+            });
+        }
+
+        function drawParticles() {
+            ctx.clearRect(0, 0, width, height);
+            const isDark = document.documentElement.classList.contains('dark');
+            ctx.fillStyle = isDark ? 'rgba(6, 182, 212, 0.6)' : 'rgba(6, 182, 212, 0.4)';
+            ctx.strokeStyle = isDark ? 'rgba(6, 182, 212, 0.12)' : 'rgba(6, 182, 212, 0.08)';
+
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < 0 || p.x > width) p.vx *= -1;
+                if (p.y < 0 || p.y > height) p.vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p2 = particles[j];
+                    const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    if (dist < 140) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(drawParticles);
+        }
+        drawParticles();
+
+        // 4. Dark Mode Switcher
+        const themeToggleBtn = document.getElementById('theme-toggle');
         if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
         } else {
@@ -1043,14 +1300,14 @@
             }
         });
 
-        // Mobile Menu Toggle
+        // 5. Mobile Menu Toggle
         const mobileBtn = document.getElementById('mobile-menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
         mobileBtn.addEventListener('click', () => {
             mobileMenu.classList.toggle('hidden');
         });
 
-        // Back to Top Button
+        // 6. Back to Top Button
         const backToTopBtn = document.getElementById('back-to-top');
         window.addEventListener('scroll', () => {
             if (window.scrollY > 400) {
@@ -1063,18 +1320,18 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
-        // Portfolio Filtering
+        // 7. Portfolio Filtering
         const filterBtns = document.querySelectorAll('.filter-btn');
         const projectCards = document.querySelectorAll('.project-card');
 
         filterBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 filterBtns.forEach(b => {
-                    b.classList.remove('bg-sky-600', 'text-white', 'shadow-md');
-                    b.classList.add('bg-white', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+                    b.classList.remove('bg-cyan-600', 'text-white', 'shadow-md', 'shadow-cyan-600/20');
+                    b.classList.add('glass-panel', 'text-slate-700', 'dark:text-slate-300');
                 });
-                btn.classList.remove('bg-white', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
-                btn.classList.add('bg-sky-600', 'text-white', 'shadow-md');
+                btn.classList.remove('glass-panel', 'text-slate-700', 'dark:text-slate-300');
+                btn.classList.add('bg-cyan-600', 'text-white', 'shadow-md', 'shadow-cyan-600/20');
 
                 const filter = btn.getAttribute('data-filter');
                 projectCards.forEach(card => {
@@ -1087,19 +1344,21 @@
             });
         });
 
-        // Modal Functions
+        // 8. Modal Open & Close Functions
         const backdrop = document.getElementById('modal-backdrop');
         function openModal(modalId) {
             backdrop.classList.remove('hidden');
             setTimeout(() => backdrop.classList.remove('opacity-0'), 10);
             document.querySelectorAll('.modal-content').forEach(m => m.classList.add('hidden'));
             document.getElementById(modalId).classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
         }
         function closeModal() {
             backdrop.classList.add('opacity-0');
             setTimeout(() => {
                 backdrop.classList.add('hidden');
                 document.querySelectorAll('.modal-content').forEach(m => m.classList.add('hidden'));
+                document.body.style.overflow = 'auto';
             }, 300);
         }
         backdrop.addEventListener('click', (e) => {
